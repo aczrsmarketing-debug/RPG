@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0C324A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RPG Hábitos" />
+  <title>RPG Hábitos</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      --cream:    #FEF1D5;
+      --gray-lt:  #E0E0E0;
+      --blue:     #679CBC;
+      --gold:     #A38560;
+      --red:      #C11720;
+      --navy:     #0C324A;
+      --forest:   #16302B;
+      --wine:     #390517;
+      --darkest:  #03110D;
+      --font-main: 'Outfit', sans-serif;
+      --font-rpg:  'Rajdhani', sans-serif;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; overflow: hidden; background: var(--navy); }
+    body { font-family: var(--font-main); font-size: 14px; color: var(--cream); }
+    #root { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 4px; }
+
+    /* ── SCREENS ── */
+    .screen { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; transition: opacity .35s, transform .35s; }
+    .screen-enter { animation: screenIn .35s ease forwards; }
+    @keyframes screenIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ── AUTH SCREEN ── */
+    .auth-bg {
+      background: radial-gradient(ellipse at 30% 20%, #16302B 0%, #03110D 50%, #390517 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2rem; padding: 2rem; text-align: center; min-height: 100dvh;
+    }
+    .auth-glyph { font-size: 72px; filter: drop-shadow(0 0 30px rgba(163,133,96,.6)); animation: glowPulse 3s ease-in-out infinite; }
+    @keyframes glowPulse { 0%,100% { filter: drop-shadow(0 0 20px rgba(163,133,96,.4)); } 50% { filter: drop-shadow(0 0 40px rgba(163,133,96,.9)); } }
+    .auth-title { font-family: var(--font-rpg); font-size: 42px; font-weight: 700; letter-spacing: 2px; color: var(--gold); line-height:1; }
+    .auth-subtitle { font-size: 13px; color: rgba(254,241,213,.6); letter-spacing: 1px; text-transform: uppercase; }
+    .rank-badge-xs { display: inline-block; font-family: var(--font-rpg); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 1px; }
+    .rank-E { background: #333; color: #aaa; }
+    .rank-D { background: #1a3a1a; color: #4caf50; }
+    .rank-C { background: #1a2a4a; color: var(--blue); }
+    .rank-B { background: #2a1a4a; color: #9b59b6; }
+    .rank-A { background: #3a2a00; color: var(--gold); }
+    .rank-S { background: var(--wine); color: #ff6b6b; }
+
+    /* ── BUTTONS ── */
+    .btn { font-family: var(--font-main); font-size: 14px; font-weight: 600; border: none; border-radius: var(--radius); cursor: pointer; padding: 14px 24px; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-primary { background: var(--gold); color: var(--darkest); }
+    .btn-primary:hover { background: #c4a070; transform: translateY(-1px); }
+    .btn-secondary { background: rgba(103,156,188,.2); color: var(--blue); border: 1px solid var(--blue); }
+    .btn-secondary:hover { background: rgba(103,156,188,.3); }
+    .btn-danger { background: var(--red); color: white; }
+    .btn-ghost { background: transparent; color: var(--cream); border: 1px solid rgba(254,241,213,.2); }
+    .btn-full { width: 100%; }
+    .btn-sm { font-size: 12px; padding: 8px 16px; border-radius: var(--radius-sm); }
+    .btn:active { transform: scale(.97); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+    /* ── BOTTOM NAV ── */
+    .bottom-nav {
+      display: flex; background: var(--darkest); border-top: 1px solid rgba(103,156,188,.15);
+      padding-bottom: calc(8px + var(--safe-bottom)); padding-top: 4px;
+      position: relative; z-index: 100;
+    }
+    .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; cursor: pointer; transition: all .2s; border: none; background: transparent; }
+    .nav-item .nav-icon { font-size: 20px; transition: transform .2s; }
+    .nav-item .nav-label { font-size: 10px; font-weight: 500; color: rgba(254,241,213,.4); text-transform: uppercase; letter-spacing: .5px; }
+    .nav-item.active .nav-label { color: var(--gold); }
+    .nav-item.active .nav-icon { transform: scale(1.1); }
+    .nav-item:active .nav-icon { transform: scale(.9); }
+
+    /* ── SCROLLABLE CONTENT ── */
+    .content-area { flex: 1; overflow-y: auto; padding: 16px 16px 24px; }
+    .content-area.dark { background: var(--darkest); }
+    .content-area.light { background: var(--cream); }
+    .content-area.mid { background: #0a1e2b; }
+
+    /* ── PAGE HEADER ── */
+    .page-header { padding: 16px 16px 0; display: flex; align-items: center; justify-content: space-between; }
+    .page-title { font-family: var(--font-rpg); font-size: 26px; font-weight: 700; color: var(--gold); letter-spacing: 1px; }
+    .page-subtitle { font-size: 11px; color: rgba(254,241,213,.5); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+    /* ── CARD ── */
+    .card { background: rgba(12,50,74,.6); border: 1px solid rgba(103,156,188,.12); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+    .card.gold-border { border-color: rgba(163,133,96,.3); }
+    .card.light { background: white; color: var(--navy); }
+    .card.cream { background: var(--cream); color: var(--navy); }
+    .card-title { font-family: var(--font-rpg); font-size: 16px; font-weight: 600; letter-spacing: .5px; margin-bottom: 12px; }
+
+    /* ── CHARACTER CARD ── */
+    .char-card {
+      background: linear-gradient(135deg, var(--navy) 0%, #16302B 100%);
+      border: 1px solid rgba(163,133,96,.25); border-radius: var(--radius);
+      padding: 20px; margin: 12px 16px;
+      display: flex; gap: 16px; align-items: flex-start;
+    }
+    .avatar-frame {
+      width: 72px; height: 72px; flex-shrink: 0; border-radius: 50%;
+      border: 2px solid var(--gold); overflow: hidden;
+      background: linear-gradient(135deg, var(--wine), var(--navy));
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; position: relative;
+    }
+    .avatar-frame img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-placeholder { font-size: 32px; }
+    .char-info { flex: 1; min-width: 0; }
+    .char-name { font-family: var(--font-rpg); font-size: 20px; font-weight: 700; color: var(--cream); }
+    .char-meta { display: flex; gap: 8px; align-items: center; margin: 4px 0 12px; }
+    .level-tag { font-family: var(--font-rpg); font-size: 13px; font-weight: 600; color: var(--gold); }
+
+    /* ── BAR COMPONENTS ── */
+    .bar-row { margin-bottom: 8px; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 11px; font-weight: 500; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .5px; }
+    .bar-track { height: 8px; background: rgba(255,255,255,.08); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width .5s ease; }
+    .bar-xp .bar-fill { background: linear-gradient(90deg, var(--gold), #e6c98a); }
+    .bar-hp .bar-fill { background: linear-gradient(90deg, var(--red), #ff4d4d); }
+
+    /* ── MISSION CARD ── */
+    .mission-card {
+      background: rgba(12,50,74,.5); border: 1px solid rgba(103,156,188,.15);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 10px;
+      cursor: pointer; transition: all .2s;
+    }
+    .mission-card:hover, .mission-card:active { border-color: rgba(103,156,188,.4); background: rgba(12,50,74,.7); }
+    .mission-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .mission-type-badge {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+      padding: 3px 8px; border-radius: 4px;
+    }
+    .type-salud { background: rgba(22,48,43,.8); color: #4caf7d; border: 1px solid rgba(76,175,125,.3); }
+    .type-mente { background: rgba(12,50,74,.8); color: var(--blue); border: 1px solid rgba(103,156,188,.3); }
+    .type-vida  { background: rgba(57,5,23,.8); color: #e88; border: 1px solid rgba(200,100,100,.3); }
+    .mission-name { font-family: var(--font-rpg); font-size: 17px; font-weight: 600; color: var(--cream); margin-bottom: 4px; }
+    .mission-saga { font-size: 11px; color: rgba(254,241,213,.4); text-transform: uppercase; letter-spacing: .5px; }
+    .mission-progress-bar { height: 4px; background: rgba(255,255,255,.08); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+    .mission-progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--blue), var(--gold)); transition: width .5s ease; }
+
+    /* ── TASK ITEM ── */
+    .task-item {
+      display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+      background: rgba(12,50,74,.4); border: 1px solid rgba(103,156,188,.1);
+      border-radius: var(--radius-sm); margin-bottom: 8px;
+      cursor: pointer; transition: all .2s;
+    }
+    .task-item.done { opacity: .6; background: rgba(22,48,43,.3); border-color: rgba(76,175,125,.2); }
+    .task-item.done .task-name { text-decoration: line-through; }
+    .task-check {
+      width: 24px; height: 24px; border-radius: 6px; border: 2px solid rgba(103,156,188,.4);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      transition: all .2s; font-size: 14px;
+    }
+    .task-item.done .task-check { background: rgba(76,175,125,.3); border-color: #4caf7d; }
+    .task-name { font-size: 14px; font-weight: 500; flex: 1; line-height: 1.3; }
+    .task-xp { font-family: var(--font-rpg); font-size: 12px; color: var(--gold); font-weight: 600; }
+
+    /* ── STATS / RADAR ── */
+    .stats-container { display: flex; flex-direction: column; gap: 16px; }
+    .radar-wrapper { display: flex; justify-content: center; padding: 8px 0; }
+    .stat-bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .stat-icon { font-size: 20px; width: 28px; text-align: center; flex-shrink: 0; }
+    .stat-name-col { width: 90px; flex-shrink: 0; font-family: var(--font-rpg); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--cream); }
+    .stat-bar-track { flex: 1; height: 10px; background: rgba(255,255,255,.08); border-radius: 99px; overflow: hidden; }
+    .stat-bar-fill { height: 100%; border-radius: 99px; transition: width .8s ease; }
+    .stat-val { font-family: var(--font-rpg); font-size: 14px; font-weight: 700; color: var(--gold); width: 36px; text-align: right; }
+
+    /* ── AI CHAT ── */
+    .chat-messages { display: flex; flex-direction: column; gap: 12px; padding: 16px; overflow-y: auto; flex: 1; }
+    .msg-bubble { max-width: 82%; padding: 12px 14px; border-radius: 14px; font-size: 14px; line-height: 1.5; }
+    .msg-ai { background: rgba(12,50,74,.7); border: 1px solid rgba(103,156,188,.2); color: var(--cream); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg-user { background: var(--gold); color: var(--darkest); align-self: flex-end; border-bottom-right-radius: 4px; font-weight: 500; }
+    .chat-input-row { padding: 12px 16px; background: var(--darkest); border-top: 1px solid rgba(103,156,188,.1); display: flex; gap: 10px; align-items: flex-end; }
+    .chat-textarea { flex: 1; background: rgba(12,50,74,.6); border: 1px solid rgba(103,156,188,.2); border-radius: 12px; color: var(--cream); font-family: var(--font-main); font-size: 14px; padding: 12px 14px; resize: none; outline: none; min-height: 44px; max-height: 120px; overflow-y: auto; }
+    .chat-textarea::placeholder { color: rgba(254,241,213,.3); }
+    .chat-textarea:focus { border-color: var(--blue); }
+    .chat-send { width: 44px; height: 44px; border-radius: 12px; background: var(--gold); border: none; cursor: pointer; font-size: 20px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .chat-send:disabled { opacity: .5; }
+
+    /* ── PARTY ── */
+    .party-member {
+      display: flex; align-items: center; gap: 14px; padding: 14px;
+      background: rgba(12,50,74,.4); border: 1px solid rgba(103,156,188,.15); border-radius: var(--radius); margin-bottom: 10px;
+    }
+    .party-avatar { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--blue); overflow: hidden; background: var(--navy); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .party-info { flex: 1; min-width: 0; }
+    .party-name { font-family: var(--font-rpg); font-size: 16px; font-weight: 600; }
+    .party-stats { font-size: 11px; color: rgba(254,241,213,.5); margin-top: 2px; }
+
+    /* ── MODAL ── */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(3,17,13,.85); backdrop-filter: blur(4px); z-index: 200; display: flex; align-items: flex-end; }
+    .modal-sheet { background: #0d2035; border: 1px solid rgba(103,156,188,.2); border-radius: 24px 24px 0 0; width: 100%; max-height: 92dvh; overflow-y: auto; padding: 20px 20px calc(20px + var(--safe-bottom)); animation: sheetUp .3s ease; }
+    @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-handle { width: 40px; height: 4px; background: rgba(254,241,213,.2); border-radius: 99px; margin: 0 auto 20px; }
+    .modal-title { font-family: var(--font-rpg); font-size: 22px; font-weight: 700; color: var(--gold); margin-bottom: 16px; }
+
+    /* ── FORM ── */
+    .form-group { margin-bottom: 16px; }
+    .form-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .8px; color: rgba(254,241,213,.6); margin-bottom: 6px; display: block; }
+    .form-input {
+      width: 100%; background: rgba(12,50,74,.6); border: 1px solid rgba(103,156,188,.2); border-radius: var(--radius-sm);
+      color: var(--cream); font-family: var(--font-main); font-size: 14px; padding: 12px 14px; outline: none;
+    }
+    .form-input:focus { border-color: var(--blue); }
+    .form-input::placeholder { color: rgba(254,241,213,.3); }
+    select.form-input option { background: var(--navy); }
+    .form-textarea { min-height: 80px; resize: vertical; }
+
+    /* ── TAGS / CHIPS ── */
+    .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid transparent; transition: all .15s; }
+    .chip.active-chip { background: var(--gold); color: var(--darkest); }
+    .chip:not(.active-chip) { background: rgba(103,156,188,.1); color: var(--blue); border-color: rgba(103,156,188,.2); }
+
+    /* ── SECTION HEADER ── */
+    .section-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .section-title { font-family: var(--font-rpg); font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: rgba(254,241,213,.7); }
+
+    /* ── EMPTY STATE ── */
+    .empty-state { text-align: center; padding: 48px 24px; color: rgba(254,241,213,.4); }
+    .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-state .empty-msg { font-size: 14px; line-height: 1.6; }
+
+    /* ── ONBOARDING ── */
+    .onboard-bg { background: linear-gradient(180deg, #03110D 0%, #0C324A 60%, #16302B 100%); padding: 40px 24px 32px; }
+    .step-dots { display: flex; gap: 8px; justify-content: center; margin-bottom: 32px; }
+    .step-dot { width: 8px; height: 8px; border-radius: 99px; background: rgba(254,241,213,.2); transition: all .3s; }
+    .step-dot.active { background: var(--gold); width: 24px; }
+
+    /* ── SETTINGS ── */
+    .settings-item { display: flex; align-items: center; justify-content: space-between; padding: 14px; background: rgba(12,50,74,.4); border: 1px solid rgba(103,156,188,.1); border-radius: var(--radius-sm); margin-bottom: 8px; cursor: pointer; }
+    .settings-label { font-size: 14px; font-weight: 500; }
+    .settings-value { font-size: 12px; color: rgba(254,241,213,.5); max-width: 140px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+    .toggle { width: 44px; height: 24px; background: rgba(255,255,255,.1); border-radius: 99px; position: relative; cursor: pointer; transition: background .2s; }
+    .toggle.on { background: var(--gold); }
+    .toggle::after { content: ''; position: absolute; width: 18px; height: 18px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: transform .2s; }
+    .toggle.on::after { transform: translateX(20px); }
+
+    /* ── REWARD POPUP ── */
+    .reward-popup { position: fixed; top: 20%; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, var(--wine), var(--navy)); border: 2px solid var(--gold); border-radius: 20px; padding: 24px 32px; text-align: center; z-index: 300; animation: popIn .4s cubic-bezier(.34,1.56,.64,1); min-width: 260px; }
+    @keyframes popIn { from { opacity: 0; transform: translateX(-50%) scale(.6); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
+    .reward-icon { font-size: 56px; margin-bottom: 8px; }
+    .reward-title { font-family: var(--font-rpg); font-size: 20px; font-weight: 700; color: var(--gold); }
+    .reward-msg { font-size: 13px; color: rgba(254,241,213,.7); margin-top: 6px; }
+
+    /* ── XP PARTICLES ── */
+    @keyframes floatUp { 0% { opacity:1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-80px) scale(.5); } }
+    .xp-particle { position: fixed; pointer-events: none; font-family: var(--font-rpg); font-weight: 700; color: var(--gold); animation: floatUp .8s ease forwards; z-index: 400; font-size: 18px; }
+
+    /* ── TOOLTIP / HINT ── */
+    .hint-bar { background: rgba(103,156,188,.1); border: 1px solid rgba(103,156,188,.2); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 12px; color: var(--blue); line-height: 1.5; margin-bottom: 12px; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn .4s ease; }
+    .slide-up { animation: slideUp .3s ease; }
+
+    /* ── LOADING ── */
+    .loader { width: 40px; height: 40px; border: 3px solid rgba(163,133,96,.2); border-top-color: var(--gold); border-radius: 50%; animation: spin 1s linear infinite; margin: 20px auto; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── API KEY SCREEN ── */
+    .api-select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .api-option { padding: 14px; background: rgba(12,50,74,.4); border: 2px solid rgba(103,156,188,.1); border-radius: var(--radius-sm); text-align: center; cursor: pointer; transition: all .2s; }
+    .api-option.selected { border-color: var(--gold); background: rgba(163,133,96,.1); }
+    .api-option-name { font-family: var(--font-rpg); font-size: 15px; font-weight: 600; }
+    .api-option-desc { font-size: 10px; color: rgba(254,241,213,.5); margin-top: 4px; }
+
+    /* week/day tabs */
+    .tab-row { display: flex; gap: 4px; padding: 4px; background: rgba(12,50,74,.4); border-radius: 10px; margin-bottom: 16px; }
+    .tab-btn { flex: 1; padding: 10px 8px; border: none; border-radius: 8px; font-family: var(--font-main); font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s; background: transparent; color: rgba(254,241,213,.5); }
+    .tab-btn.active { background: var(--gold); color: var(--darkest); }
+
+    /* streak badge */
+    .streak-badge { display: inline-flex; align-items: center; gap: 4px; font-family: var(--font-rpg); font-size: 13px; font-weight: 700; color: var(--gold); }
+
+    /* progress ring */
+    .progress-ring { transform: rotate(-90deg); }
+    .progress-ring-track { fill: none; stroke: rgba(255,255,255,.05); }
+    .progress-ring-fill { fill: none; stroke: var(--gold); stroke-linecap: round; transition: stroke-dashoffset .5s ease; }
+
+    @media (prefers-color-scheme: dark) { /* already dark */ }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback, useMemo } = React;
+
+/* ─────────────────────────────────────────────────────────
+   CONSTANTS & HELPERS
+───────────────────────────────────────────────────────── */
+const RANKS = ['E','D','C','B','A','S'];
+const RANK_THRESHOLDS = [1,16,31,46,61,76]; // min level for each rank
+const XP_PER_LEVEL = [0,0,100,250,450,700,1000,1350,1750,2200,2700, // 1-10
+  3250,3850,4500,5200,5950,6750,7600,8500,9450,10450, // 11-20
+  11500,12600,13750,14950,16200,17500,18850,20250,21700,23200, // 21-30
+  25000,27000,29200,31600,34200,37000,40000,43200,46600,50200, // 31-40
+  54000,58000,62200,66600,71200,76000,81000,86200,91600,97200, // 41-50
+  103000,109000,115200,121600,128200,135000,142000,149200,156600,164200, // 51-60
+  172000,180000,188200,196600,205200,214000,223000,232200,241600,251200, // 61-70
+  261000,271000,281200,291600,302200,313000,324000,335200,346600,358200, // 71-80
+  370000,382000,394200,406600,419200,432000,445000,458200,471600,485200, // 81-90
+  499000,513000,527200,541600,556200,571000,586000,601200,616600,999999 // 91-99+
+];
+
+const getRank = (level) => {
+  for (let i = RANK_THRESHOLDS.length-1; i >= 0; i--) {
+    if (level >= RANK_THRESHOLDS[i]) return RANKS[i];
+  }
+  return 'E';
+};
+const getXpForLevel = (level) => XP_PER_LEVEL[Math.min(level-1, XP_PER_LEVEL.length-1)] || 0;
+const getXpForNextLevel = (level) => XP_PER_LEVEL[Math.min(level, XP_PER_LEVEL.length-1)] || 999999;
+
+const uid = () => Math.random().toString(36).slice(2,9);
+const today = () => new Date().toISOString().split('T')[0];
+const getWeekKey = (d = new Date()) => {
+  const start = new Date(d); start.setDate(d.getDate()-d.getDay());
+  return start.toISOString().split('T')[0];
+};
+
+const STORAGE_KEY = 'rpg_habitos_v2';
+const PARTY_KEY = 'rpg_habitos_party_v2';
+
+const defaultStats = () => ({ fuerza:10, mente:10, agilidad:10, disciplina:10, vitalidad:10, carisma:10 });
+const defaultUser = (name) => ({
+  id: uid(), name,
+  avatar: null,
+  level: 1, rank: 'E',
+  xp: 0, hp: 100, maxHp: 100,
+  streak: 0, lastActive: today(),
+  stats: defaultStats(),
+  sagas: [],
+  completedSagas: 0,
+  settings: {
+    aiProvider: 'claude',
+    apiKey: '',
+    notificationsEnabled: false,
+    morningTime: '08:00',
+    afternoonTime: '17:00',
+    sheetsId: '',
+    sheetsKey: ''
+  }
+});
+
+/* ─────────────────────────────────────────────────────────
+   STORAGE
+───────────────────────────────────────────────────────── */
+const loadData = () => {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || null; }
+  catch { return null; }
+};
+const saveData = (data) => {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
+};
+const loadParty = () => {
+  try { return JSON.parse(localStorage.getItem(PARTY_KEY)) || []; }
+  catch { return []; }
+};
+const saveParty = (p) => {
+  try { localStorage.setItem(PARTY_KEY, JSON.stringify(p)); } catch {}
+};
+
+/* ─────────────────────────────────────────────────────────
+   BIOMETRIC AUTH
+───────────────────────────────────────────────────────── */
+const registerBiometric = async (userId) => {
+  if (!window.PublicKeyCredential) return false;
+  try {
+    const cred = await navigator.credentials.create({
+      publicKey: {
+        challenge: new Uint8Array(32),
+        rp: { name: 'RPG Hábitos' },
+        user: { id: new TextEncoder().encode(userId), name: userId, displayName: 'RPG Hábitos User' },
+        pubKeyCredParams: [{ alg: -7, type: 'public-key' }],
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+        timeout: 60000
+      }
+    });
+    if (cred) { localStorage.setItem('rpg_credId', btoa(String.fromCharCode(...new Uint8Array(cred.rawId)))); return true; }
+  } catch { }
+  return false;
+};
+
+const verifyBiometric = async () => {
+  const credIdB64 = localStorage.getItem('rpg_credId');
+  if (!window.PublicKeyCredential || !credIdB64) return false;
+  try {
+    const credId = Uint8Array.from(atob(credIdB64), c => c.charCodeAt(0));
+    const res = await navigator.credentials.get({
+      publicKey: {
+        challenge: new Uint8Array(32),
+        allowCredentials: [{ id: credId, type: 'public-key' }],
+        userVerification: 'required',
+        timeout: 60000
+      }
+    });
+    return !!res;
+  } catch { return false; }
+};
+
+/* ─────────────────────────────────────────────────────────
+   NOTIFICATIONS
+───────────────────────────────────────────────────────── */
+const requestNotifications = async () => {
+  if (!('Notification' in window)) return false;
+  const perm = await Notification.requestPermission();
+  return perm === 'granted';
+};
+const sendNotification = (title, body) => {
+  if (Notification.permission === 'granted') {
+    new Notification(title, { body, icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">⚔️</text></svg>' });
+  }
+};
+
+/* ─────────────────────────────────────────────────────────
+   GOOGLE SHEETS SYNC
+───────────────────────────────────────────────────────── */
+const syncToSheets = async (sheetsId, apiKey, userData) => {
+  if (!sheetsId || !apiKey) return false;
+  try {
+    const url = `https://script.google.com/macros/s/${sheetsId}/exec`;
+    await fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'sync', data: userData, key: apiKey })
+    });
+    return true;
+  } catch { return false; }
+};
+
+/* ─────────────────────────────────────────────────────────
+   AI PROVIDERS
+───────────────────────────────────────────────────────── */
+const AI_PROVIDERS = {
+  claude: { name: 'Claude', model: 'claude-sonnet-4-5-20250929', url: 'https://api.anthropic.com/v1/messages' },
+  openai: { name: 'ChatGPT', model: 'gpt-4o-mini', url: 'https://api.openai.com/v1/chat/completions' },
+  gemini: { name: 'Gemini', model: 'gemini-1.5-flash', url: null }
+};
+
+const callAI = async (provider, apiKey, systemPrompt, messages) => {
+  if (!apiKey) throw new Error('API key requerida');
+  const p = AI_PROVIDERS[provider];
+  
+  if (provider === 'claude') {
+    const res = await fetch(p.url, {
+      method: 'POST',
+      headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({ model: p.model, max_tokens: 2048, system: systemPrompt, messages })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    return data.content[0].text;
+  }
+  
+  if (provider === 'openai') {
+    const res = await fetch(p.url, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: p.model, messages: [{ role: 'system', content: systemPrompt }, ...messages] })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    return data.choices[0].message.content;
+  }
+  
+  if (provider === 'gemini') {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents: [{ parts: [{ text: systemPrompt + '\n\nUSER: ' + messages[messages.length-1].content }] }] })
+    });
+    const data = await res.json();
+    return data.candidates[0].content.parts[0].text;
+  }
+  
+  throw new Error('Proveedor no soportado');
+};
+
+const MISSION_SYSTEM_PROMPT = `Eres un experto en diseño de hábitos y gamificación RPG. Tu tarea es generar una estructura de misiones completa para el usuario basada en el hábito que describe.
+
+Debes responder SIEMPRE con un JSON válido con esta estructura exacta:
+{
+  "sagaName": "SAGA DE HÁBITO [nombre] – 90 días",
+  "habitName": "nombre corto del hábito",
+  "category": "salud" | "mente" | "vida",
+  "missions": [
+    {
+      "month": 1,
+      "phase": "Fundación",
+      "name": "nombre inspirador de la misión",
+      "description": "descripción breve motivadora",
+      "dailyTasks": [
+        { "name": "descripción tarea diaria", "xp": 50 }
+      ],
+      "weeklyTasks": [
+        { "name": "descripción reto semanal", "xp": 200, "reward": "descripción recompensa" }
+      ]
+    },
+    { "month": 2, "phase": "Consistencia", ... },
+    { "month": 3, "phase": "Identidad", ... }
+  ]
+}
+
+Las tareas diarias (2-4 por misión) son constantes y construyen el automatismo del hábito.
+Los retos semanales (2-3 por misión) estructuran el hábito y evitan la caída.
+Sé específico, motivador y usa lenguaje de RPG épico.`;
+
+/* ─────────────────────────────────────────────────────────
+   SVG RADAR CHART
+───────────────────────────────────────────────────────── */
+const RadarChart = ({ stats, size = 260 }) => {
+  const cx = size/2, cy = size/2, r = size*0.38;
+  const labels = ['Fuerza','Mente','Agilidad','Disciplina','Vitalidad','Carisma'];
+  const icons  = ['💪','🧠','⚡','🛡️','❤️','✨'];
+  const keys   = ['fuerza','mente','agilidad','disciplina','vitalidad','carisma'];
+  const colors = ['#C11720','#679CBC','#A38560','#4caf7d','#e88','#9b59b6'];
+  const n = 6;
+  
+  const angle = (i) => (Math.PI*2*i/n) - Math.PI/2;
+  const point = (i, ratio) => {
+    const a = angle(i), dist = r*ratio;
+    return [cx + dist*Math.cos(a), cy + dist*Math.sin(a)];
+  };
+  
+  // Grid rings
+  const rings = [.2,.4,.6,.8,1].map(ratio => {
+    const pts = Array.from({length:n}, (_,i) => point(i,ratio).join(',')).join(' ');
+    return <polygon key={ratio} points={pts} fill="none" stroke="rgba(103,156,188,0.12)" strokeWidth="1" />;
+  });
+  
+  // Axis lines
+  const axes = Array.from({length:n}, (_,i) => {
+    const [x,y] = point(i,1);
+    return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="rgba(103,156,188,0.15)" strokeWidth="1" />;
+  });
+  
+  // Data polygon
+  const dataPoints = keys.map((k,i) => point(i, Math.max(0.05, (stats[k]||0)/100)));
+  const polyPts = dataPoints.map(p => p.join(',')).join(' ');
+  
+  // Labels
+  const labelEls = labels.map((lbl,i) => {
+    const a = angle(i), lx = cx + (r+28)*Math.cos(a), ly = cy + (r+28)*Math.sin(a);
+    return (
+      <g key={i}>
+        <text x={lx} y={ly-8} textAnchor="middle" dominantBaseline="middle" fontSize="16" style={{userSelect:'none'}}>{icons[i]}</text>
+        <text x={lx} y={ly+10} textAnchor="middle" dominantBaseline="middle" fontSize="9" fill="rgba(254,241,213,0.6)" fontFamily="Rajdhani" fontWeight="600" letterSpacing="0.5" style={{textTransform:'uppercase',userSelect:'none'}}>{lbl}</text>
+      </g>
+    );
+  });
+  
+  // Dot at each vertex
+  const dots = dataPoints.map(([x,y],i) => (
+    <circle key={i} cx={x} cy={y} r="4" fill={colors[i]} />
+  ));
+  
+  return (
+    <svg width={size} height={size} style={{overflow:'visible'}}>
+      <defs>
+        <radialGradient id="radarGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="rgba(103,156,188,0.15)" />
+          <stop offset="100%" stopColor="rgba(163,133,96,0.05)" />
+        </radialGradient>
+      </defs>
+      {rings}
+      {axes}
+      <polygon points={polyPts} fill="url(#radarGrad)" stroke="rgba(163,133,96,0.7)" strokeWidth="2" />
+      {dots}
+      {labelEls}
+    </svg>
+  );
+};
+
+/* ─────────────────────────────────────────────────────────
+   PROGRESS RING
+───────────────────────────────────────────────────────── */
+const ProgressRing = ({ value, max, size=64, strokeWidth=5, color='var(--gold)' }) => {
+  const r = (size-strokeWidth*2)/2;
+  const circ = 2*Math.PI*r;
+  const offset = circ*(1-(value/max));
+  return (
+    <svg width={size} height={size}>
+      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={strokeWidth} />
+      <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={color} strokeWidth={strokeWidth}
+        strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={offset}
+        style={{transform:'rotate(-90deg)',transformOrigin:'center',transition:'stroke-dashoffset .5s ease'}} />
+    </svg>
+  );
+};
+
+/* ─────────────────────────────────────────────────────────
+   XP PARTICLE
+───────────────────────────────────────────────────────── */
+const XpParticle = ({ x, y, text, onDone }) => {
+  useEffect(() => { const t = setTimeout(onDone, 800); return () => clearTimeout(t); }, []);
+  return <div className="xp-particle" style={{left:x, top:y, position:'fixed'}}>+{text} XP</div>;
+};
+
+/* ─────────────────────────────────────────────────────────
+   MAIN APP COMPONENT
+───────────────────────────────────────────────────────── */
+const App = () => {
+  const [data, setData] = useState(null);         // user data
+  const [party, setParty] = useState([]);
+  const [screen, setScreen] = useState('auth');   // auth | onboard | main
+  const [tab, setTab] = useState('home');         // home|today|missions|stats|party
+  const [modal, setModal] = useState(null);       // null | string
+  const [reward, setReward] = useState(null);
+  const [particles, setParticles] = useState([]);
+  const [onboardStep, setOnboardStep] = useState(0);
+  const [onboardData, setOnboardData] = useState({ name:'', avatar: null });
+  const [loading, setLoading] = useState(false);
+
+  // Load data on mount
+  useEffect(() => {
+    const saved = loadData();
+    if (saved) {
+      setData(saved);
+      setParty(loadParty());
+      const hasCredId = localStorage.getItem('rpg_credId');
+      if (hasCredId) setScreen('auth');
+      else setScreen('main');
+    } else {
+      setScreen('onboard');
+    }
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  }, []);
+
+  // Auto-save
+  useEffect(() => { if (data) saveData(data); }, [data]);
+  useEffect(() => { saveParty(party); }, [party]);
+
+  // Daily reset & streak check
+  useEffect(() => {
+    if (!data) return;
+    const t = today();
+    if (data.lastActive !== t) {
+      setData(prev => {
+        const d = {...prev};
+        // Check if missed yesterday
+        const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+        const yStr = yesterday.toISOString().split('T')[0];
+        if (d.lastActive === yStr) {
+          d.streak = (d.streak||0)+1;
+        } else if (d.lastActive < yStr) {
+          // missed days: reduce HP and possibly level
+          const daysMissed = Math.floor((new Date(t)-new Date(d.lastActive))/(1000*60*60*24));
+          d.hp = Math.max(1, (d.hp||100) - daysMissed*15);
+          d.streak = 0;
+        }
+        d.lastActive = t;
+        return d;
+      });
+    }
+  }, [data]);
+
+  // Notification scheduler
+  useEffect(() => {
+    if (!data?.settings?.notificationsEnabled) return;
+    const scheduleNotifications = () => {
+      const now = new Date();
+      const [mh,mm] = (data.settings.morningTime||'08:00').split(':').map(Number);
+      const [ah,am] = (data.settings.afternoonTime||'17:00').split(':').map(Number);
+      const morning = new Date(now); morning.setHours(mh,mm,0,0);
+      const afternoon = new Date(now); afternoon.setHours(ah,am,0,0);
+      [
+        { time: morning, title:'⚔ RPG Hábitos', body:'¡Nuevas misiones disponibles! Completa tus tareas de hoy.' },
+        { time: afternoon, title:'⚠ Recordatorio', body:'Aún tienes misiones sin completar. ¡No pierdas puntos de vida!' }
+      ].forEach(({time,title,body}) => {
+        const ms = time.getTime()-Date.now();
+        if (ms > 0) setTimeout(() => sendNotification(title,body), ms);
+      });
+    };
+    scheduleNotifications();
+  }, [data?.settings?.notificationsEnabled, data?.settings?.morningTime, data?.settings?.afternoonTime]);
+
+  /* ── HELPERS ── */
+  const addXp = useCallback((amount, e) => {
+    if (e) {
+      const id = uid();
+      setParticles(p => [...p, {id, x: e.clientX, y: e.clientY, text: amount}]);
+    }
+    setData(prev => {
+      const d = {...prev};
+      d.xp = (d.xp||0) + amount;
+      // Level up check
+      let lv = d.level;
+      while (lv < 99 && d.xp >= getXpForNextLevel(lv)) lv++;
+      if (lv !== d.level) {
+        d.level = lv;
+        d.rank = getRank(lv);
+        setTimeout(() => setReward({
+          icon:'⬆️',
+          title:`¡Nivel ${lv}!`,
+          msg:`Ahora eres Rango ${getRank(lv)}. ¡Sigue adelante!`
+        }), 200);
+      }
+      return d;
+    });
+  }, []);
+
+  const updateStats = useCallback((statUpdates) => {
+    setData(prev => ({
+      ...prev,
+      stats: Object.fromEntries(
+        Object.entries({...prev.stats, ...statUpdates}).map(([k,v]) => [k, Math.min(100, Math.max(0, v))])
+      )
+    }));
+  }, []);
+
+  const completeTask = useCallback((sagaId, missionId, taskId, isWeekly, e) => {
+    setData(prev => {
+      const d = JSON.parse(JSON.stringify(prev));
+      const saga = d.sagas.find(s => s.id === sagaId);
+      if (!saga) return prev;
+      const mission = saga.missions.find(m => m.id === missionId);
+      if (!mission) return prev;
+      const t = isWeekly ? mission.weeklyTasks.find(t => t.id === taskId)
+                         : mission.dailyTasks.find(t => t.id === taskId);
+      if (!t) return prev;
+      const dateKey = isWeekly ? getWeekKey() : today();
+      if (!mission.completions) mission.completions = {};
+      const ck = `${taskId}_${dateKey}`;
+      if (mission.completions[ck]) return prev; // already done
+      mission.completions[ck] = true;
+      // XP
+      setTimeout(() => addXp(t.xp||50, e), 0);
+      // Stat updates based on category
+      const statMap = { salud: {vitalidad:1,fuerza:1}, mente: {mente:1,disciplina:1}, vida: {carisma:1,agilidad:1} };
+      const updates = statMap[saga.category] || {};
+      setTimeout(() => updateStats(updates), 0);
+      // HP restore
+      d.hp = Math.min(d.maxHp||100, (d.hp||100)+5);
+      return d;
+    });
+    if (isWeekly) {
+      setTimeout(() => {
+        setReward({icon:'🏆', title:'¡Reto Semanal!', msg:'Has completado un reto semanal. ¡+200 XP ganados!'});
+      }, 400);
+    }
+  }, [addXp, updateStats]);
+
+  const isTaskDone = useCallback((mission, taskId, isWeekly) => {
+    if (!mission.completions) return false;
+    const dateKey = isWeekly ? getWeekKey() : today();
+    return !!mission.completions[`${taskId}_${dateKey}`];
+  }, []);
+
+  const getActiveMission = (saga) => {
+    const start = new Date(saga.startDate);
+    const now = new Date();
+    const daysElapsed = Math.floor((now-start)/(1000*60*60*24));
+    const monthIndex = Math.min(2, Math.floor(daysElapsed/30));
+    return saga.missions[monthIndex] || saga.missions[0];
+  };
+
+  const getMissionProgress = (mission) => {
+    if (!mission.completions) return 0;
+    const t = today();
+    const dailyDone = mission.dailyTasks.filter(task => !!mission.completions[`${task.id}_${t}`]).length;
+    const total = mission.dailyTasks.length + mission.weeklyTasks.length;
+    const weekDone = mission.weeklyTasks.filter(task => !!mission.completions[`${task.id}_${getWeekKey()}`]).length;
+    return total > 0 ? Math.round((dailyDone+weekDone)/total*100) : 0;
+  };
+
+  const addSaga = useCallback((sagaData) => {
+    setData(prev => {
+      const d = JSON.parse(JSON.stringify(prev));
+      if (!d.sagas) d.sagas = [];
+      const activeSagas = d.sagas.filter(s => !s.completed);
+      if (activeSagas.length >= 3) return prev; // max 3
+      const saga = {
+        id: uid(),
+        sagaName: sagaData.sagaName,
+        habitName: sagaData.habitName,
+        category: sagaData.category,
+        startDate: today(),
+        completed: false,
+        missions: sagaData.missions.map(m => ({
+          id: uid(),
+          month: m.month,
+          phase: m.phase,
+          name: m.name,
+          description: m.description,
+          dailyTasks: (m.dailyTasks||[]).map(t => ({...t, id: uid()})),
+          weeklyTasks: (m.weeklyTasks||[]).map(t => ({...t, id: uid()})),
+          completions: {}
+        }))
+      };
+      d.sagas.push(saga);
+      return d;
+    });
+    setModal(null);
+  }, []);
+
+  const handleAvatarUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const src = ev.target.result;
+      if (screen === 'onboard') setOnboardData(od => ({...od, avatar: src}));
+      else setData(prev => ({...prev, avatar: src}));
+    };
+    reader.readAsDataURL(file);
+  };
+
+  /* ─────────────────────────────────────────────────────
+     AUTH SCREEN
+  ───────────────────────────────────────────────────── */
+  if (screen === 'auth') {
+    return (
+      <div className="auth-bg screen fade-in">
+        <div className="auth-glyph">⚔️</div>
+        <div>
+          <div className="auth-title">RPG HÁBITOS</div>
+          <div className="auth-subtitle">Tu aventura continúa</div>
+        </div>
+        <button className="btn btn-primary btn-full" style={{maxWidth:280}} onClick={async () => {
+          const ok = await verifyBiometric();
+          if (ok) setScreen('main');
+          else { const d = loadData(); if(d){setData(d); setScreen('main');} }
+        }}>
+          <span>👆</span> Identificarse con Huella
+        </button>
+        <button className="btn btn-ghost btn-full" style={{maxWidth:280}} onClick={() => setScreen('main')}>
+          Continuar sin huella
+        </button>
+      </div>
+    );
+  }
+
+  /* ─────────────────────────────────────────────────────
+     ONBOARDING
+  ───────────────────────────────────────────────────── */
+  if (screen === 'onboard') {
+    const steps = [
+      <OnboardWelcome onNext={() => setOnboardStep(1)} />,
+      <OnboardCharacter
+        data={onboardData} setData={setOnboardData}
+        onUpload={handleAvatarUpload}
+        onNext={() => setOnboardStep(2)}
+      />,
+      <OnboardAI
+        data={onboardData} setData={setOnboardData}
+        onNext={() => setOnboardStep(3)}
+      />,
+      <OnboardNotif
+        data={onboardData} setData={setOnboardData}
+        onFinish={async () => {
+          const user = defaultUser(onboardData.name || 'Héroe');
+          user.avatar = onboardData.avatar;
+          if (onboardData.aiProvider) user.settings.aiProvider = onboardData.aiProvider;
+          if (onboardData.apiKey) user.settings.apiKey = onboardData.apiKey;
+          if (onboardData.notificationsEnabled) {
+            await requestNotifications();
+            user.settings.notificationsEnabled = true;
+          }
+          setData(user);
+          // Try biometric registration
+          if (window.PublicKeyCredential) {
+            try { await registerBiometric(user.id); } catch {}
+          }
+          setScreen('main');
+        }}
+      />
+    ];
+    return (
+      <div className="onboard-bg screen fade-in" style={{minHeight:'100dvh',overflowY:'auto',paddingBottom:32}}>
+        <div className="step-dots">
+          {[0,1,2,3].map(i => <div key={i} className={`step-dot ${i===onboardStep?'active':''}`} />)}
+        </div>
+        {steps[onboardStep]}
+      </div>
+    );
+  }
+
+  /* ─────────────────────────────────────────────────────
+     MAIN APP
+  ───────────────────────────────────────────────────── */
+  if (screen === 'main' && data) {
+    const activeSagas = (data.sagas||[]).filter(s => !s.completed);
+    const xpCurrent = data.xp - getXpForLevel(data.level);
+    const xpNeeded = getXpForNextLevel(data.level) - getXpForLevel(data.level);
+
+    return (
+      <div style={{display:'flex',flexDirection:'column',height:'100dvh',background:'var(--darkest)'}}>
+        {/* Particles */}
+        {particles.map(p => (
+          <XpParticle key={p.id} x={p.x} y={p.y} text={p.text} onDone={() => setParticles(ps => ps.filter(x=>x.id!==p.id))} />
+        ))}
+
+        {/* Reward popup */}
+        {reward && (
+          <div className="reward-popup">
+            <div className="reward-icon">{reward.icon}</div>
+            <div className="reward-title">{reward.title}</div>
+            <div className="reward-msg">{reward.msg}</div>
+            <button className="btn btn-primary btn-sm" style={{marginTop:16}} onClick={() => setReward(null)}>¡Genial!</button>
+          </div>
+        )}
+
+        {/* Main content */}
+        <div style={{flex:1,overflow:'hidden',position:'relative'}}>
+          {tab === 'home'      && <HomeScreen data={data} activeSagas={activeSagas} xpCurrent={xpCurrent} xpNeeded={xpNeeded} setModal={setModal} getActiveMission={getActiveMission} getMissionProgress={getMissionProgress} />}
+          {tab === 'today'     && <TodayScreen data={data} activeSagas={activeSagas} completeTask={completeTask} isTaskDone={isTaskDone} getActiveMission={getActiveMission} />}
+          {tab === 'missions'  && <MissionsScreen data={data} activeSagas={activeSagas} setModal={setModal} getActiveMission={getActiveMission} getMissionProgress={getMissionProgress} />}
+          {tab === 'stats'     && <StatsScreen data={data} />}
+          {tab === 'party'     && <PartyScreen data={data} party={party} setParty={setParty} setData={setData} />}
+          {tab === 'settings'  && <SettingsScreen data={data} setData={setData} onAvatarUpload={handleAvatarUpload} />}
+        </div>
+
+        {/* Bottom nav */}
+        <nav className="bottom-nav">
+          {[
+            {id:'home',icon:'🏠',label:'Inicio'},
+            {id:'today',icon:'⚔️',label:'Hoy'},
+            {id:'missions',icon:'📜',label:'Misiones'},
+            {id:'stats',icon:'📊',label:'Stats'},
+            {id:'party',icon:'👥',label:'Grupo'},
+            {id:'settings',icon:'⚙️',label:'Config'},
+          ].map(n => (
+            <button key={n.id} className={`nav-item ${tab===n.id?'active':''}`} onClick={() => setTab(n.id)}>
+              <span className="nav-icon">{n.icon}</span>
+              <span className="nav-label">{n.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        {/* Modals */}
+        {modal === 'addSaga' && <AddSagaModal data={data} onClose={() => setModal(null)} onSave={addSaga} />}
+        {modal === 'aiChat'  && <AIChatModal data={data} setData={setData} onClose={() => setModal(null)} onSaveSaga={addSaga} />}
+        {modal === 'invite'  && <InviteModal onClose={() => setModal(null)} data={data} party={party} setParty={setParty} />}
+      </div>
+    );
+  }
+
+  return <div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100dvh'}}><div className="loader"/></div>;
+};
+
+/* ─────────────────────────────────────────────────────────
+   ONBOARDING SCREENS
+───────────────────────────────────────────────────────── */
+const OnboardWelcome = ({ onNext }) => (
+  <div className="fade-in" style={{textAlign:'center',padding:'0 24px'}}>
+    <div style={{fontSize:80,marginBottom:24}}>⚔️</div>
+    <h1 style={{fontFamily:'var(--font-rpg)',fontSize:36,fontWeight:700,color:'var(--gold)',marginBottom:12}}>RPG HÁBITOS</h1>
+    <p style={{color:'rgba(254,241,213,.7)',fontSize:15,lineHeight:1.6,marginBottom:8}}>Convierte tus hábitos en misiones épicas.</p>
+    <p style={{color:'rgba(254,241,213,.5)',fontSize:13,lineHeight:1.6,marginBottom:40}}>Sube de nivel, derrota la procrastinación y conviértete en el héroe de tu propia historia.</p>
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginBottom:40}}>
+      {[['⚔️','Misiones RPG'],['📈','Niveles 1-99'],['👥','Grupo'],['🤖','IA integrada']].map(([i,t]) => (
+        <div key={t} style={{background:'rgba(12,50,74,.5)',border:'1px solid rgba(103,156,188,.15)',borderRadius:12,padding:'14px 8px',textAlign:'center'}}>
+          <div style={{fontSize:28,marginBottom:6}}>{i}</div>
+          <div style={{fontFamily:'var(--font-rpg)',fontSize:13,fontWeight:600,color:'var(--cream)'}}>{t}</div>
+        </div>
+      ))}
+    </div>
+    <button className="btn btn-primary btn-full" onClick={onNext}>Comenzar Aventura →</button>
+  </div>
+);
+
+const OnboardCharacter = ({ data, setData, onUpload, onNext }) => {
+  const fileRef = useRef();
+  return (
+    <div className="fade-in" style={{padding:'0 24px'}}>
+      <h2 style={{fontFamily:'var(--font-rpg)',fontSize:28,color:'var(--gold)',marginBottom:8}}>Crea tu Personaje</h2>
+      <p style={{color:'rgba(254,241,213,.6)',fontSize:13,marginBottom:24}}>Este eres tú en el mundo de RPG Hábitos.</p>
+      <div style={{display:'flex',flexDirection:'column',alignItems:'center',marginBottom:24}}>
+        <div className="avatar-frame" style={{width:100,height:100,marginBottom:12}} onClick={() => fileRef.current?.click()}>
+          {data.avatar ? <img src={data.avatar} alt="avatar" /> : <span className="avatar-placeholder" style={{fontSize:48}}>🧑</span>}
+          <div style={{position:'absolute',inset:0,background:'rgba(0,0,0,.3)',display:'flex',alignItems:'center',justifyContent:'center',opacity:0,transition:'opacity .2s',borderRadius:'50%'}}
+            onMouseOver={e=>e.currentTarget.style.opacity=1} onMouseOut={e=>e.currentTarget.style.opacity=0}>
+            <span style={{fontSize:20}}>📷</span>
+          </div>
+        </div>
+        <input ref={fileRef} type="file" accept="image/*" style={{display:'none'}} onChange={onUpload} />
+        <button className="btn btn-secondary btn-sm" onClick={() => fileRef.current?.click()}>📷 Subir foto</button>
+      </div>
+      <div className="form-group">
+        <label className="form-label">Nombre del Personaje</label>
+        <input className="form-input" placeholder="¿Cómo te llamarás en tu aventura?" value={data.name||''} onChange={e => setData(d=>({...d,name:e.target.value}))} />
+      </div>
+      <button className="btn btn-primary btn-full" onClick={onNext} disabled={!data.name?.trim()}>Siguiente →</button>
+    </div>
+  );
+};
+
+const OnboardAI = ({ data, setData, onNext }) => (
+  <div className="fade-in" style={{padding:'0 24px'}}>
+    <h2 style={{fontFamily:'var(--font-rpg)',fontSize:28,color:'var(--gold)',marginBottom:8}}>Integración con IA</h2>
+    <p style={{color:'rgba(254,241,213,.6)',fontSize:13,marginBottom:24}}>La IA generará tus misiones de hábitos automáticamente.</p>
+    <div className="api-select-grid">
+      {[['claude','🤖','Claude','Anthropic'],['openai','💬','ChatGPT','OpenAI'],['gemini','✨','Gemini','Google'],['perplexity','🔍','Perplexity','N/A']].map(([id,icon,name,org]) => (
+        <div key={id} className={`api-option ${data.aiProvider===id?'selected':''}`} onClick={() => setData(d=>({...d,aiProvider:id}))}>
+          <div style={{fontSize:24,marginBottom:4}}>{icon}</div>
+          <div className="api-option-name">{name}</div>
+          <div className="api-option-desc">{org}</div>
+        </div>
+      ))}
+    </div>
+    <div className="form-group">
+      <label className="form-label">API Key (opcional, puedes agregar después)</label>
+      <input className="form-input" type="password" placeholder="sk-..." value={data.apiKey||''} onChange={e => setData(d=>({...d,apiKey:e.target.value}))} />
+    </div>
+    <div className="hint-bar">💡 Tu API key se guarda solo en este dispositivo y nunca se envía a ningún servidor nuestro.</div>
+    <button className="btn btn-primary btn-full" onClick={onNext}>Siguiente →</button>
+    <button className="btn btn-ghost btn-full" style={{marginTop:8}} onClick={onNext}>Saltar por ahora</button>
+  </div>
+);
+
+const OnboardNotif = ({ data, setData, onFinish }) => (
+  <div className="fade-in" style={{padding:'0 24px'}}>
+    <h2 style={{fontFamily:'var(--font-rpg)',fontSize:28,color:'var(--gold)',marginBottom:8}}>Notificaciones</h2>
+    <p style={{color:'rgba(254,241,213,.6)',fontSize:13,marginBottom:24}}>Activa las notificaciones para recibir tus misiones diarias.</p>
+    <div style={{textAlign:'center',fontSize:64,marginBottom:24}}>🔔</div>
+    <div className="settings-item" onClick={() => setData(d=>({...d,notificationsEnabled:!d.notificationsEnabled}))}>
+      <span className="settings-label">Activar notificaciones push</span>
+      <div className={`toggle ${data.notificationsEnabled?'on':''}`} />
+    </div>
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginTop:16}}>
+      <div className="form-group">
+        <label className="form-label">Mañana</label>
+        <input className="form-input" type="time" value={data.morningTime||'08:00'} onChange={e=>setData(d=>({...d,morningTime:e.target.value}))} />
+      </div>
+      <div className="form-group">
+        <label className="form-label">Tarde</label>
+        <input className="form-input" type="time" value={data.afternoonTime||'17:00'} onChange={e=>setData(d=>({...d,afternoonTime:e.target.value}))} />
+      </div>
+    </div>
+    <button className="btn btn-primary btn-full" style={{marginTop:16}} onClick={onFinish}>¡Comenzar Aventura! ⚔️</button>
+  </div>
+);
+
+/* ─────────────────────────────────────────────────────────
+   HOME SCREEN
+───────────────────────────────────────────────────────── */
+const HomeScreen = ({ data, activeSagas, xpCurrent, xpNeeded, setModal, getActiveMission, getMissionProgress }) => {
+  const rank = getRank(data.level);
+  const hpPct = Math.round((data.hp/data.maxHp)*100);
+  const todayStr = new Date().toLocaleDateString('es-MX', {weekday:'long',day:'numeric',month:'long'});
+
+  const todayDoneCount = activeSagas.reduce((sum, saga) => {
+    const m = getActiveMission(saga);
+    if (!m) return sum;
+    return sum + m.dailyTasks.filter(t => {
+      const ck = `${t.id}_${today()}`;
+      return m.completions?.[ck];
+    }).length;
+  }, 0);
+  const todayTotalCount = activeSagas.reduce((sum, saga) => {
+    const m = getActiveMission(saga);
+    return sum + (m?.dailyTasks?.length||0);
+  }, 0);
+
+  return (
+    <div style={{flex:1,overflowY:'auto',background:'var(--darkest)'}}>
+      {/* Header */}
+      <div style={{padding:'16px 16px 0',display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+        <div>
+          <div style={{fontFamily:'var(--font-rpg)',fontSize:13,color:'rgba(254,241,213,.5)',textTransform:'uppercase',letterSpacing:1}}>
+            {todayStr}
+          </div>
+          <div style={{fontFamily:'var(--font-rpg)',fontSize:22,color:'var(--gold)',fontWeight:700}}>
+            Bienvenido, {data.name}
+          </div>
+        </div>
+        <div style={{textAlign:'right'}}>
+          <div className={`rank-badge-xs rank-${rank}`} style={{fontSize:14,padding:'4px 10px'}}>{rank}</div>
+          <div style={{fontFamily:'var(--font-rpg)',fontSize:11,color:'rgba(254,241,213,.5)',marginTop:4}}>RANGO</div>
+        </div>
+      </div>
+
+      {/* Character Card */}
+      <div className="char-card">
+        <div style={{position:'relative'}}>
+          <div className="avatar-frame">
+            {data.avatar ? <img src={data.avatar} alt="avatar" /> : <span className="avatar-placeholder">🧑</span>}
+          </div>
+          <div style={{position:'absolute',bottom:-4,right:-4,background:'var(--gold)',borderRadius:'50%',width:22,height:22,display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontFamily:'var(--font-rpg)',fontWeight:700,color:'var(--darkest)'}}>{data.level}</div>
+        </div>
+        <div className="char-info">
+          <div className="char-name">{data.name}</div>
+          <div className="char-meta">
+            <div className="level-tag">Nv. {data.level}</div>
+            <div className={`rank-badge-xs rank-${rank}`}>{rank}</div>
+            <div className="streak-badge">🔥 {data.streak||0}</div>
+          </div>
+          <div className="bar-row">
+            <div className="bar-label"><span style={{color:'var(--gold)'}}>XP</span><span>{xpCurrent.toLocaleString()} / {xpNeeded.toLocaleString()}</span></div>
+            <div className="bar-track bar-xp"><div className="bar-fill" style={{width:`${Math.min(100,(xpCurrent/xpNeeded)*100)}%`}} /></div>
+          </div>
+          <div className="bar-row">
+            <div className="bar-label"><span style={{color:'var(--red)'}}>❤ VIDA</span><span>{data.hp}/{data.maxHp}</span></div>
+            <div className="bar-track bar-hp"><div className="bar-fill" style={{width:`${hpPct}%`,background:hpPct<30?'linear-gradient(90deg,#8b0000,var(--red))':'linear-gradient(90deg,var(--red),#ff4d4d)'}} /></div>
+          </div>
+        </div>
+      </div>
+
+      {/* Today progress */}
+      <div style={{padding:'0 16px 12px'}}>
+        <div style={{background:'rgba(12,50,74,.4)',border:'1px solid rgba(103,156,188,.15)',borderRadius:12,padding:14,display:'flex',alignItems:'center',gap:14}}>
+          <ProgressRing value={todayDoneCount} max={Math.max(1,todayTotalCount)} size={56} />
+          <div>
+            <div style={{fontFamily:'var(--font-rpg)',fontSize:16,fontWeight:600,color:'var(--cream)'}}>Progreso de Hoy</div>
+            <div style={{fontSize:13,color:'rgba(254,241,213,.6)'}}>{todayDoneCount}/{todayTotalCount} tareas completadas</div>
+            {todayDoneCount===todayTotalCount && todayTotalCount>0 && <div style={{fontSize:12,color:'#4caf7d',marginTop:2}}>✓ ¡Todas las tareas del día completadas!</div>}
+          </div>
+        </div>
+      </div>
+
+      {/* Active missions */}
+      <div style={{padding:'0 16px'}}>
+        <div className="section-hdr">
+          <div className="section-title">⚔ Misiones Activas ({activeSagas.length}/3)</div>
+          {activeSagas.length < 3 && (
+            <button className="btn btn-secondary btn-sm" onClick={() => setModal('addSaga')}>+ Nueva</button>
+          )}
+        </div>
+        {activeSagas.length === 0 ? (
+          <div className="empty-state">
+            <div className="empty-icon">📜</div>
+            <div className="empty-msg">No tienes misiones activas.<br/>¡Crea tu primera misión y comienza tu aventura!</div>
+            <div style={{display:'flex',gap:10,justifyContent:'center',marginTop:16}}>
+              <button className="btn btn-primary btn-sm" onClick={() => setModal('aiChat')}>🤖 Generar con IA</button>
+              <button className="btn btn-secondary btn-sm" onClick={() => setModal('addSaga')}>+ Crear manual</button>
+            </div>
+          </div>
+        ) : activeSagas.map(saga => {
+          const mission = getActiveMission(saga);
+          if (!mission) return null;
+          const progress = getMissionProgress(mission);
+          return (
+            <div key={saga.id} className="mission-card">
+              <div className="mission-header">
+                <div>
+                  <div className={`mission-type-badge type-${saga.category}`}>{saga.category}</div>
+                  <div className="mission-name" style={{marginTop:4}}>{mission.name}</div>
+                  <div className="mission-saga">{saga.sagaName}</div>
+                </div>
+                <div style={{textAlign:'right'}}>
+                  <div style={{fontFamily:'var(--font-rpg)',fontSize:24,fontWeight:700,color:'var(--gold)'}}>{progress}%</div>
+                  <div style={{fontSize:10,color:'rgba(254,241,213,.4)'}}>MES {mission.month}</div>
+                </div>
+              </div>
+              <div className="mission-progress-bar">
+                <div className="mission-progress-fill" style={{width:`${progress}%`}} />
+              </div>
+              <div style={{display:'flex',gap:8,marginTop:10}}>
+                {mission.dailyTasks.slice(0,3).map(t => {
+                  const done = mission.completions?.[`${t.id}_${today()}`];
+                  return <div key={t.id} style={{width:8,height:8,borderRadius:'50%',background:done?'#4caf7d':'rgba(255,255,255,.15)'}} />;
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* AI button */}
+      <div style={{padding:'12px 16px 24px'}}>
+        <button className="btn btn-secondary btn-full" onClick={() => setModal('aiChat')}>
+          🤖 Generar Misión con IA
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/* ─────────────────────────────────────────────────────────
+   TODAY SCREEN
+───────────────────────────────────────────────────────── */
+const TodayScreen = ({ data, activeSagas, completeTask, isTaskDone, getActiveMission }) => {
+  const [activeTab, setActiveTab] = useState('daily');
+
+  const allTasks = activeSagas.flatMap(saga => {
+    const mission = getActiveMission(saga);
+    if (!mission) return [];
+    const tasks = activeTab === 'daily' ? mission.dailyTasks : mission.weeklyTasks;
+    return tasks.map(t => ({ ...t, sagaId: saga.id, missionId: mission.id, sagaName: saga.habitName, category: saga.category, isWeekly: activeTab === 'weekly' }));
+  });
+
+  const doneCount = allTasks.filter(t => {
+    const saga = activeSagas.find(s=>s.id===t.sagaId);
+    const mission = saga ? getActiveMission(saga) : null;
+    if (!mission) return false;
+    const dateKey = t.isWeekly ? getWeekKey() : today();
+    return !!mission.completions?.[`${t.id}_${dateKey}`];
+  }).length;
+
+  return (
+    <div style={{flex:1,overflowY:'auto',background:'var(--darkest)'}}>
+      <div className="page-header">
+        <div>
+          <div className="page-title">MISIONES HOY</div>
+          <div className="page-subtitle">{doneCount}/{allTasks.length} completadas</div>
+        </div>
+      </div>
+      <div style={{padding:'12px 16px 0'}}>
+        <div className="tab-row">
+          <button className={`tab-btn ${activeTab==='daily'?'active':''}`} onClick={() => setActiveTab('daily')}>⚔ Diarias</button>
+          <button className={`tab-btn ${activeTab==='weekly'?'active':''}`} onClick={() => setActiveTab('weekly')}>🏆 Semanales</button>
+        </div>
+      </div>
+      <div style={{padding:'0 16px 24px'}}>
+        {allTasks.length === 0 ? (
+          <div className="empty-state">
+            <div className="empty-icon">{activeTab==='daily'?'⚔️':'🏆'}</div>
+            <div className="empty-msg">No hay tareas {activeTab==='daily'?'diarias':'semanales'} activas.<br/>Crea misiones para ver tus tareas aquí.</div>
+          </div>
+        ) : allTasks.map(task => {
+          const saga = activeSagas.find(s=>s.id===task.sagaId);
+          const mission = saga ? getActiveMission(saga) : null;
+          const done = mission ? isTaskDone(mission, task.id, task.isWeekly) : false;
+          return (
+            <div key={task.id} className={`task-item ${done?'done':''}`}
+              onClick={(e) => !done && completeTask(task.sagaId, task.missionId, task.id, task.isWeekly, e)}>
+              <div className="task-check">{done?'✓':''}</div>
+              <div style={{flex:1,minWidth:0}}>
+                <div className="task-name">{task.name}</div>
+                <div style={{fontSize:11,color:'rgba(254,241,213,.4)',marginTop:2,textTransform:'uppercase',letterSpacing:.5}}>{task.sagaName}</div>
+              </div>
+              <div className="task-xp">+{task.xp||50}</div>
+            </div>
+          );
+        })}
+        {allTasks.length > 0 && doneCount === allTasks.length && (
+          <div style={{textAlign:'center',padding:'20px',color:'#4caf7d',fontFamily:'var(--font-rpg)',fontSize:18,fontWeight:700}}>
+            ✓ ¡{activeTab==='daily'?'Tareas diarias':'Retos semanales'} completados!
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/* ─────────────────────────────────────────────────────────
+   MISSIONS SCREEN
+───────────────────────────────────────────────────────── */
+const MissionsScreen = ({ data, activeSagas, setModal, getActiveMission, getMissionProgress }) => {
+  const [expanded, setExpanded] = useState(null);
+  return (
+    <div style={{flex:1,overflowY:'auto',background:'var(--darkest)'}}>
+      <div className="page-header">
+        <div>
+          <div className="page-title">SAGAS</div>
+          <div className="page-subtitle">Tus 90 días de transformación</div>
+        </div>
+        <div style={{display:'flex',gap:8}}>
+          <button className="btn btn-secondary btn-sm" onClick={() => setModal('aiChat')}>🤖 IA</button>
+          {activeSagas.length < 3 && <button className="btn btn-primary btn-sm" onClick={() => setModal('addSaga')}>+ Nueva</button>}
+        </div>
+      </div>
+      {activeSagas.length < 3 && (
+        <div style={{padding:'12px 16px 0'}}>
+          <div className="hint-bar">Puedes mantener máximo 3 sagas activas: 1 Salud, 1 Mente, 1 Vida.</div>
+        </div>
+      )}
+      <div style={{padding:'12px 16px 24px'}}>
+        {activeSagas.length === 0 ? (
+          <div className="empty-state">
+            <div className="empty-icon">📜</div>
+            <div className="empty-msg">No tienes sagas activas.<br/>¡Comienza tu primera aventura de 90 días!</div>
+            <div style={{display:'flex',gap:10,justifyContent:'center',marginTop:16}}>
+              <button className="btn btn-primary btn-sm" onClick={() => setModal('aiChat')}>🤖 Generar con IA</button>
+              <button className="btn btn-secondary btn-sm" onClick={() => setModal('addSaga')}>+ Manual</button>
+            </div>
+          </div>
+        ) : activeSagas.map(saga => {
+          const activeMission = getActiveMission(saga);
+          const isExp = expanded === saga.id;
+          const daysLeft = activeMission ? Math.max(0, 30 - Math.floor((new Date()-new Date(saga.startDate))/(1000*60*60*24)) % 30) : 0;
+          return (
+            <div key={saga.id} className="card gold-border" style={{cursor:'pointer'}} onClick={() => setExpanded(isExp?null:saga.id)}>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+                <div style={{flex:1,minWidth:0}}>
+                  <div className={`mission-type-badge type-${saga.category}`} style={{marginBottom:6}}>{saga.category}</div>
+                  <div style={{fontFamily:'var(--font-rpg)',fontSize:18,fontWeight:700,color:'var(--gold)',lineHeight:1.2}}>{saga.sagaName}</div>
+                  {activeMission && <div style={{fontFamily:'var(--font-rpg)',fontSize:14,color:'var(--cream)',marginTop:4,opacity:.8}}>Misión {activeMission.month}: {activeMission.name}</div>}
+                  <div style={{fontSize:11,color:'rgba(254,241,213,.4)',marginTop:4}}>{daysLeft} días restantes en misión actual</div>
+                </div>
+                <div style={{fontSize:20,color:'rgba(254,241,213,.3)',marginLeft:8}}>{isExp?'▲':'▼'}</div>
+              </div>
+              {activeMission && (
+                <div style={{marginTop:10}}>
+                  <div style={{display:'flex',justifyContent:'space-between',fontSize:11,color:'rgba(254,241,213,.5)',marginBottom:4}}>
+                    <span>PROGRESO MES {activeMission.month}</span>
+                    <span>{getMissionProgress(activeMission)}%</span>
+                  </div>
+                  <div className="mission-progress-bar">
+                    <div className="mission-progress-fill" style={{width:`${getMissionProgress(activeMission)}%`}} />
+                  </div>
+                </div>
+              )}
+              {isExp && (
+                <div style={{marginTop:16,borderTop:'1px solid rgba(103,156,188,.1)',paddingTop:14}} onClick={e=>e.stopPropagation()}>
+                  <div style={{fontFamily:'var(--font-rpg)',fontSize:13,color:'rgba(254,241,213,.5)',textTransform:'uppercase',letterSpacing:1,marginBottom:10}}>Las 3 misiones</div>
+                  {saga.missions.map(m => (
+                    <div key={m.id} style={{background:'rgba(12,50,74,.3)',borderRadius:8,padding:12,marginBottom:8,border:`1px solid ${activeMission?.id===m.id?'rgba(163,133,96,.3)':'rgba(103,156,188,.1)'}`}}>
+                      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:4}}>
+                        <div style={{fontFamily:'var(--font-rpg)',fontSize:14,fontWeight:600,color:activeMission?.id===m.id?'var(--gold)':'var(--cream)'}}>{m.name}</div>
+                        <div style={{fontSize:10,color:'rgba(254,241,213,.4)',textTransform:'uppercase'}}>{activeMission?.id===m.id?'ACTIVA':'Mes '+m.month}</div>
+                      </div>
+                      <div style={{fontSize:12,color:'rgba(254,241,213,.5)'}}>{m.description}</div>
+                      <div style={{marginTop:8}}>
+                        <div style={{fontSize:11,color:'rgba(254,241,213,.4)',marginBottom:4}}>Tareas diarias:</div>
+                        {m.dailyTasks.map(t => <div key={t.id} style={{fontSize:12,color:'rgba(254,241,213,.7)',padding:'2px 0'}}>• {t.name}</div>)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        {/* Completed sagas */}
+        {(data.sagas||[]).filter(s=>s.completed).length > 0 && (
+          <div style={{marginTop:16}}>
+            <div className="section-title" style={{marginBottom:10}}>✓ Sagas Completadas</div>
+            {(data.sagas||[]).filter(s=>s.completed).map(saga => (
+              <div key={saga.id} style={{background:'rgba(22,48,43,.3)',border:'1px solid rgba(76,175,125,.15)',borderRadius:10,padding:12,marginBottom:8,opacity:.7}}>
+                <div style={{fontFamily:'var(--font-rpg)',fontSize:14,color:'#4caf7d'}}>{saga.sagaName}</div>
+                <div style={{fontSize:11,color:'rgba(254,241,213,.4)',marginTop:2}}>Completada ✓</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/* ─────────────────────────────────────────────────────────
+   STATS SCREEN
+───────────────────────────────────────────────────────── */
+const StatsScreen = ({ data }) => {
+  const stats = data.stats || defaultStats();
+  const rank = getRank(data.level);
+  const statColors = { fuerza:'#C11720', mente:'#679CBC', agilidad:'#A38560', disciplina:'#4caf7d', vitalidad:'#e88', carisma:'#9b59b6' };
+  const statIcons = { fuerza:'💪', mente:'🧠', agilidad:'⚡', disciplina:'🛡️', vitalidad:'❤️', carisma:'✨' };
+  const statLabels = { fuerza:'Fuerza', mente:'Mente', agilidad:'Agilidad', disciplina:'Disciplina', vitalidad:'Vitalidad', carisma:'Carisma' };
+
+  return (
+    <div style={{flex:1,overflowY:'auto',background:'var(--darkest)'}}>
+      <div className="page-header">
+        <div>
+          <div className="page-title">ESTADÍSTICAS</div>
+          <div className="page-subtitle">Panel de habilidades</div>
+        </div>
+        <div style={{textAlign:'right'}}>
+          <div style={{fontFamily:'var(--font-rpg)',fontSize:36,fontWeight:900,color:'var(--gold)',lineHeight:1}}>{data.level}</div>
+          <div className={`rank-badge-xs rank-${rank}`}>{rank}</div>
+        </div>
+      </div>
+
+      {/* Radar chart */}
+      <div style={{padding:'16px'}}>
+        <div style={{background:'linear-gradient(135deg,rgba(12,50,74,.7),rgba(22,48,43,.5))',border:'1px solid rgba(163,133,96,.15)',borderRadius:16,padding:'20px 12px'}}>
+          <div className="radar-wrapper">
+            <RadarChart stats={stats} size={280} />
+          </div>
+        </div>
+      </div>
+
+      {/* Stat bars */}
+      <div style={{padding:'0 16px 24px'}}>
+        <div className="section-title" style={{marginBottom:12}}>Desglose de Habilidades</div>
+        {Object.keys(statLabels).map(k => (
+          <div key={k} className="stat-bar-row">
+            <div className="stat-icon">{statIcons[k]}</div>
+            <div className="stat-name-col">{statLabels[k]}</div>
+            <div className="stat-bar-track">
+              <div className="stat-bar-fill" style={{width:`${stats[k]||0}%`,background:statColors[k]}} />
+            </div>
+            <div className="stat-val">{stats[k]||0}</div>
+          </div>
+        ))}
+
+        {/* XP progress */}
+        <div style={{background:'rgba(12,50,74,.4)',border:'1px solid rgba(103,156,188,.15)',borderRadius:12,padding:14,marginTop:16}}>
+          <div style={{fontFamily:'var(--font-rpg)',fontSize:14,color:'rgba(254,241,213,.6)',textTransform:'uppercase',letterSpacing:1,marginBottom:8}}>Progreso de XP al siguiente nivel</div>
+          <div style={{display:'flex',justifyContent:'space-between',fontSize:12,color:'rgba(254,241,213,.5)',marginBottom:6}}>
+            <span>Nivel {data.level}</span>
+            <span>Nivel {data.level+1}</span>
+          </div>
+          <div className="bar-track bar-xp" style={{height:12}}>
+            <div className="bar-fill" style={{width:`${Math.min(100,((data.xp-getXpForLevel(data.level))/(getXpForNextLevel(data.level)-getXpForLevel(data.level)))*100)}%`}} />
+          </div>
+          <div style={{textAlign:'center',fontSize:12,color:'var(--gold)',fontFamily:'var(--font-rpg)',fontWeight:600,marginTop:6}}>
+            {(data.xp-getXpForLevel(data.level)).toLocaleString()} / {(getXpForNextLevel(data.level)-getXpForLevel(data.level)).toLocaleString()} XP
+          </div>
+        </div>
+
+        {/* Rankings info */}
+        <div style={{background:'rgba(12,50,74,.3)',border:'1px solid rgba(103,156,188,.1)',borderRadius:12,padding:14,marginTop:12}}>
+          <div style={{fontFamily:'var(--font-rpg)',fontSize:13,color:'rgba(254,241,213,.6)',textTransform:'uppercase',letterSpacing:1,marginBottom:10}}>Tabla de Rangos</div>
+          {RANKS.map((r,i) => (
+            <div key={r} style={{display:'flex',alignItems:'center',gap:10,padding:'6px 0',borderBottom:'1px solid rgba(255,255,255,.04)'}}>
+              <div className={`rank-badge-xs rank-${r}`} style={{width:28,textAlign:'center'}}>{r}</div>
+              <div style={{fontSize:12,color:'rgba(254,241,213,.6)'}}>Nivel {RANK_THRESHOLDS[i]} – {RANK_THRESHOLDS[i+1]?RANK_THRESHOLDS[i+1]-1:'99'}</div>
+              {r === rank && <div style={{fontSize:10,color:'var(--gold)',marginLeft:'auto'}}>← Tú</div>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ─────────────────────────────────────────────────────────
+   PARTY SCREEN
+───────────────────────────────────────────────────────── */
+const PartyScreen = ({ data, party, setParty, setData }) => {
+  const [showInvite, setShowInvite] = useState(false);
+  const [inviteCode, setInviteCode] = useState('');
+  const [syncStatus, setSyncStatus] = useState('');
+
+  const generateInviteLink = () => {
+    // Export current user data as base64 link
+    const exportData = {
+      id: data.id, name: data.name, avatar: null,
+      level: data.level, rank: getRank(data.level),
+      xp: data.xp, stats: data.stats, streak: data.streak
+    };
+    const b64 = btoa(JSON.stringify(exportData));
+    return `${window.location.href.split('?')[0]}?invite=${b64}`;
+  };
+
+  const joinFromCode = () => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const inv = params.get('invite') || inviteCode.split('invite=')[1] || inviteCode;
+      if (!inv) return;
+      const memberData = JSON.parse(atob(inv.trim()));
+      if (!memberData.id) return;
+      setParty(p => {
+        if (p.find(m=>m.id===memberData.id)) return p;
+        return [...p, memberData];
+      });
+      setInviteCode('');
+      setSyncStatus('¡Miembro agregado exitosamente!');
+    } catch { setSyncStatus('Código inválido'); }
+  };
+
+  const refreshMember = (member) => {
+    // In a real app this would fetch from Google Sheets
+    setSyncStatus(`Sincronizando con ${member.name}...`);
+    setTimeout(() => setSyncStatus(''), 2000);
+  };
+
+  const myLink = generateInviteLink();
+
+  return (
+    <div style={{flex:1,overflowY:'auto',background:'var(--darkest)'}}>
+      <div className="page-header">
+        <div>
+          <div className="page-title">GRUPO</div>
+          <div className="page-subtitle">Retarse y crecer juntos</div>
+        </div>
+      </div>
+      <div style={{padding:'12px 16px 24px'}}>
+        {/* My card */}
+        <div className="party-member" style={{border:'1px solid rgba(163,133,96,.3)'}}>
+          <div className="party-avatar">
+            {data.avatar ? <img src={data.avatar} alt="" style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:'50%'}} /> : <span style={{fontSize:24}}>🧑</span>}
+          </div>
+          <div className="party-info">
+            <div className="party-name">{data.name} <span style={{fontSize:11,color:'var(--gold)'}}>(Tú)</span></div>
+            <div className="party-stats">Nv.{data.level} • Rango {getRank(data.level)} • 🔥{data.streak||0} días</div>
+            <div style={{display:'flex',gap:8,marginTop:6}}>
+              {['fuerza','mente','agilidad'].map(s => (
+                <div key={s} style={{fontSize:10,color:'rgba(254,241,213,.5)'}}>
+                  {s==='fuerza'?'💪':s==='mente'?'🧠':'⚡'} {data.stats?.[s]||0}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Invite section */}
+        <div className="card" style={{marginBottom:16}}>
+          <div className="card-title">👥 Invitar Compañeros</div>
+          <p style={{fontSize:13,color:'rgba(254,241,213,.6)',marginBottom:12}}>Comparte tu enlace de invitación para retarte con amigos y familia.</p>
+          <div style={{background:'rgba(12,50,74,.6)',border:'1px solid rgba(103,156,188,.2)',borderRadius:8,padding:10,fontSize:11,color:'var(--blue)',wordBreak:'break-all',marginBottom:12}}>
+            {myLink.length > 60 ? myLink.slice(0,60)+'...' : myLink}
+          </div>
+          <button className="btn btn-primary btn-full btn-sm" onClick={() => {
+            if (navigator.share) navigator.share({title:'¡Únete a RPG Hábitos!',url:myLink});
+            else { navigator.clipboard?.writeText(myLink); setSyncStatus('¡Enlace copiado!'); }
+          }}>🔗 Compartir Invitación</button>
+        </div>
+
+        {/* Join with code */}
+        <div className="card" style={{marginBottom:16}}>
+          <div className="card-title">🔑 Unirse con Código</div>
+          <input className="form-input" placeholder="Pega aquí el enlace de invitación" value={inviteCode} onChange={e=>setInviteCode(e.target.value)} style={{marginBottom:10}} />
+          <button className="btn btn-secondary btn-full btn-sm" onClick={joinFromCode} disabled={!inviteCode.trim()}>Agregar Compañero</button>
+          {syncStatus && <div style={{fontSize:12,color:'var(--gold)',marginTop:8,textAlign:'center'}}>{syncStatus}</div>}
+        </div>
+
+        {/* Party members */}
+        {party.length > 0 ? (
+          <>
+            <div className="section-title" style={{marginBottom:10}}>Tu Grupo ({party.length})</div>
+            {party.map(member => (
+              <div key={member.id} className="party-member">
+                <div className="party-avatar">
+                  {member.avatar ? <img src={member.avatar} alt="" style={{width:'100%',height:'100%',objectFit:'cover',borderRadius:'50%'}} /> : <span style={{fontSize:24}}>🧑</span>}
+                </div>
+                <div className="party-info">
+                  <div className="party-name">{member.name}</div>
+                  <div className="party-stats">Nv.{member.level} • Rango {member.rank||'E'} • 🔥{member.streak||0}</div>
+                  <div style={{display:'flex',gap:8,marginTop:6}}>
+                    {['fuerza','mente','agilidad'].map(s => (
+                      <div key={s} style={{fontSize:10,color:'rgba(254,241,213,.5)'}}>
+                        {s==='fuerza'?'💪':s==='mente'?'🧠':'⚡'} {member.stats?.[s]||0}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div style={{display:'flex',flexDirection:'column',gap:6}}>
+                  <button className="btn btn-secondary btn-sm" style={{fontSize:10}} onClick={() => refreshMember(member)}>🔄 Sync</button>
+                  <button className="btn btn-ghost btn-sm" style={{fontSize:10,color:'var(--red)',borderColor:'rgba(193,23,32,.3)'}}
+                    onClick={() => setParty(p=>p.filter(m=>m.id!==member.id))}>✕</button>
+                </div>
+              </div>
+            ))}
+          </>
+        ) : (
+          <div className="empty-state">
+            <div className="empty-icon">👥</div>
+            <div className="empty-msg">No tienes compañeros en tu grupo aún.<br/>Comparte tu enlace de invitación para competir.</div>
+          </div>
+        )}
+
+        {/* Google Sheets info */}
+        <div className="hint-bar" style={{marginTop:16}}>
+          💡 Para sincronización en tiempo real con Google Sheets, configura tu ID de hoja y API en Configuración.
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ─────────────────────────────────────────────────────────
+   SETTINGS SCREEN
+───────────────────────────────────────────────────────── */
+const SettingsScreen = ({ data, setData, onAvatarUpload }) => {
+  const fileRef = useRef();
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState('');
+
+  const update = (path, value) => {
+    setData(prev => {
+      const d = JSON.parse(JSON.stringify(prev));
+      const parts = path.split('.');
+      let obj = d;
+      for (let i=0; i<parts.length-1; i++) obj = obj[parts[i]];
+      obj[parts[parts.length-1]] = value;
+      return d;
+    });
+  };
+
+  const handleNotifToggle = async () => {
+    if (!data.settings.notificationsEnabled) {
+      const ok = await requestNotifications();
+      if (ok) update('settings.notificationsEnabled', true);
+      else setMsg('Debes permitir notificaciones en tu navegador');
+    } else {
+      update('settings.notificationsEnabled', false);
+    }
+  };
+
+  const handleBioSetup = async () => {
+    const ok = await registerBiometric(data.id);
+    setMsg(ok ? '✓ Huella registrada correctamente' : 'No se pudo registrar la huella en este dispositivo');
+  };
+
+  const handleReset = () => {
+    if (confirm('¿Resetear TODOS los datos? Esta acción no se puede deshacer.')) {
+      localStorage.clear();
+      window.location.reload();
+    }
+  };
+
+  const exportData = () => {
+    const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'rpg-habitos-backup.json'; a.click();
+  };
+
+  return (
+    <div style={{flex:1,overflowY:'auto',background:'var(--darkest)'}}>
+      <div className="page-header">
+        <div>
+          <div className="page-title">CONFIGURACIÓN</div>
+          <div className="page-subtitle">Ajustes de tu aventura</div>
+        </div>
+      </div>
+      <div style={{padding:'12px 16px 32px'}}>
+        {msg && <div style={{background:'rgba(163,133,96,.15)',border:'1px solid rgba(163,133,96,.3)',borderRadius:8,padding:10,fontSize:12,color:'var(--gold)',marginBottom:12}}>{msg}</div>}
+
+        {/* Profile */}
+        <div className="section-title" style={{marginBottom:10}}>Perfil</div>
+        <div style={{display:'flex',alignItems:'center',gap:14,marginBottom:16,padding:14,background:'rgba(12,50,74,.4)',border:'1px solid rgba(103,156,188,.1)',borderRadius:12}}>
+          <div className="avatar-frame" style={{width:60,height:60}} onClick={()=>fileRef.current?.click()}>
+            {data.avatar ? <img src={data.avatar} alt="avatar" /> : <span style={{fontSize:28}}>🧑</span>}
+          </div>
+          <input ref={fileRef} type="file" accept="image/*" style={{display:'none'}} onChange={onAvatarUpload} />
+          <div>
+            <div style={{fontFamily:'var(--font-rpg)',fontSize:16,fontWeight:600}}>{data.name}</div>
+            <button className="btn btn-secondary btn-sm" style={{marginTop:6}} onClick={()=>fileRef.current?.click()}>📷 Cambiar foto</button>
+          </div>
+        </div>
+        <div className="form-group">
+          <label className="form-label">Nombre de Personaje</label>
+          <input className="form-input" value={data.name||''} onChange={e=>update('name',e.target.value)} />
+        </div>
+
+        {/* AI Settings */}
+        <div className="section-title" style={{marginBottom:10,marginTop:16}}>Inteligencia Artificial</div>
+        <div className="form-group">
+          <label className="form-label">Proveedor de IA</label>
+          <select className="form-input" value={data.settings?.aiProvider||'claude'} onChange={e=>update('settings.aiProvider',e.target.value)}>
+            <option value="claude">🤖 Claude (Anthropic)</option>
+            <option value="openai">💬 ChatGPT (OpenAI)</option>
+            <option value="gemini">✨ Gemini (Google)</option>
+          </select>
+        </div>
+        <div className="form-group">
+          <label className="form-label">API Key</label>
+          <input className="form-input" type="password" value={data.settings?.apiKey||''} onChange={e=>update('settings.apiKey',e.target.value)} placeholder="Tu API key..." />
+        </div>
+
+        {/* Notifications */}
+        <div className="section-title" style={{marginBottom:10,marginTop:16}}>Notificaciones</div>
+        <div className="settings-item" onClick={handleNotifToggle}>
+          <div>
+            <div className="settings-label">Notificaciones Push</div>
+            <div className="settings-value">{data.settings?.notificationsEnabled?'Activadas':'Desactivadas'}</div>
+          </div>
+          <div className={`toggle ${data.settings?.notificationsEnabled?'on':''}`} />
+        </div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginTop:8}}>
+          <div className="form-group">
+            <label className="form-label">Hora mañana</label>
+            <input className="form-input" type="time" value={data.settings?.morningTime||'08:00'} onChange={e=>update('settings.morningTime',e.target.value)} />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Hora tarde</label>
+            <input className="form-input" type="time" value={data.settings?.afternoonTime||'17:00'} onChange={e=>update('settings.afternoonTime',e.target.value)} />
+          </div>
+        </div>
+
+        {/* Security */}
+        <div className="section-title" style={{marginBottom:10,marginTop:8}}>Seguridad</div>
+        <button className="btn btn-secondary btn-full" onClick={handleBioSetup} style={{marginBottom:10}}>
+          👆 Registrar/Actualizar Huella Digital
+        </button>
+
+        {/* Google Sheets */}
+        <div className="section-title" style={{marginBottom:10,marginTop:8}}>Google Sheets Sync</div>
+        <div className="hint-bar">Para sincronizar en tiempo real: crea un Google Sheet, despliega un Apps Script Web App y pega el ID aquí.</div>
+        <div className="form-group">
+          <label className="form-label">ID del Script (Apps Script)</label>
+          <input className="form-input" value={data.settings?.sheetsId||''} onChange={e=>update('settings.sheetsId',e.target.value)} placeholder="AKfycby..." />
+        </div>
+        <div className="form-group">
+          <label className="form-label">Clave de Seguridad</label>
+          <input className="form-input" type="password" value={data.settings?.sheetsKey||''} onChange={e=>update('settings.sheetsKey',e.target.value)} placeholder="Tu clave secreta..." />
+        </div>
+        <button className="btn btn-secondary btn-full" onClick={async () => {
+          setSaving(true);
+          const ok = await syncToSheets(data.settings.sheetsId, data.settings.sheetsKey, {id:data.id,name:data.name,level:data.level,xp:data.xp,stats:data.stats});
+          setMsg(ok ? '✓ Sincronizado con Google Sheets' : 'Error al sincronizar. Verifica el ID del Script.');
+          setSaving(false);
+        }} disabled={!data.settings?.sheetsId}>
+          {saving ? 'Sincronizando...' : '🔄 Sincronizar Ahora'}
+        </button>
+
+        {/* Data */}
+        <div className="section-title" style={{marginBottom:10,marginTop:16}}>Datos</div>
+        <button className="btn btn-secondary btn-full" style={{marginBottom:10}} onClick={exportData}>📥 Exportar Datos (JSON)</button>
+        <button className="btn btn-danger btn-full" onClick={handleReset}>🗑 Resetear Todo</button>
+      </div>
+    </div>
+  );
+};
+
+/* ─────────────────────────────────────────────────────────
+   ADD SAGA MODAL (Manual)
+───────────────────────────────────────────────────────── */
+const AddSagaModal = ({ data, onClose, onSave }) => {
+  const [form, setForm] = useState({ habitName:'', category:'salud', missions:[
+    {month:1,phase:'Fundación',name:'',description:'',dailyTasks:[{id:uid(),name:'',xp:50}],weeklyTasks:[{id:uid(),name:'',xp:200,reward:''}]},
+    {month:2,phase:'Consistencia',name:'',description:'',dailyTasks:[{id:uid(),name:'',xp:50}],weeklyTasks:[{id:uid(),name:'',xp:200,reward:''}]},
+    {month:3,phase:'Identidad',name:'',description:'',dailyTasks:[{id:uid(),name:'',xp:50}],weeklyTasks:[{id:uid(),name:'',xp:200,reward:''}]},
+  ]});
+  const [step, setStep] = useState(0); // 0=base, 1=m1, 2=m2, 3=m3
+
+  const activeSagaCategories = (data.sagas||[]).filter(s=>!s.completed).map(s=>s.category);
+  const availableCategories = ['salud','mente','vida'].filter(c => !activeSagaCategories.includes(c));
+
+  const updateMission = (mIdx, field, value) => {
+    setForm(f => { const d = JSON.parse(JSON.stringify(f)); d.missions[mIdx][field]=value; return d; });
+  };
+  const addTask = (mIdx, type) => {
+    setForm(f => { const d = JSON.parse(JSON.stringify(f)); d.missions[mIdx][type].push({id:uid(),name:'',xp:type==='dailyTasks'?50:200,reward:''}); return d; });
+  };
+  const updateTask = (mIdx, type, tIdx, field, value) => {
+    setForm(f => { const d = JSON.parse(JSON.stringify(f)); d.missions[mIdx][type][tIdx][field]=value; return d; });
+  };
+  const removeTask = (mIdx, type, tIdx) => {
+    setForm(f => { const d = JSON.parse(JSON.stringify(f)); d.missions[mIdx][type].splice(tIdx,1); return d; });
+  };
+
+  const handleSave = () => {
+    const saga = {
+      sagaName: `SAGA DE HÁBITO ${form.habitName.toUpperCase()} – 90 días`,
+      habitName: form.habitName,
+      category: form.category,
+      missions: form.missions
+    };
+    onSave(saga);
+  };
+
+  if (step === 0) return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-sheet" onClick={e=>e.stopPropagation()}>
+        <div className="modal-handle" />
+        <div className="modal-title">Nueva Saga de Hábito</div>
+        {availableCategories.length === 0 ? (
+          <div className="hint-bar">Ya tienes 3 sagas activas (una por categoría). Completa una antes de agregar otra.</div>
+        ) : (
+          <>
+            <div className="form-group">
+              <label className="form-label">Nombre del Hábito</label>
+              <input className="form-input" placeholder="ej: Ejercicio diario, Lectura, Meditación" value={form.habitName} onChange={e=>setForm(f=>({...f,habitName:e.target.value}))} />
+            </div>
+            <div className="form-group">
+              <label className="form-label">Categoría</label>
+              <div style={{display:'flex',gap:10}}>
+                {availableCategories.map(c => (
+                  <div key={c} className={`chip ${form.category===c?'active-chip':''}`} onClick={()=>setForm(f=>({...f,category:c}))}>
+                    {c==='salud'?'💪 Salud':c==='mente'?'🧠 Mente':'🌱 Vida'}
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="hint-bar">Tu saga durará 90 días dividida en 3 misiones de un mes cada una.</div>
+            <button className="btn btn-primary btn-full" disabled={!form.habitName.trim()} onClick={()=>setStep(1)}>Configurar Misiones →</button>
+            <button className="btn btn-ghost btn-full" style={{marginTop:8}} onClick={onClose}>Cancelar</button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+
+  const mIdx = step-1;
+  const mission = form.missions[mIdx];
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-sheet" onClick={e=>e.stopPropagation()}>
+        <div className="modal-handle" />
+        <div className="modal-title">Misión {mission.month}: {mission.phase}</div>
+        <div className="form-group">
+          <label className="form-label">Nombre de la Misión</label>
+          <input className="form-input" placeholder={`ej: Los Cimientos de ${form.habitName}`} value={mission.name} onChange={e=>updateMission(mIdx,'name',e.target.value)} />
+        </div>
+        <div className="form-group">
+          <label className="form-label">Descripción</label>
+          <textarea className="form-input form-textarea" placeholder="Descripción motivadora..." value={mission.description} onChange={e=>updateMission(mIdx,'description',e.target.value)} />
+        </div>
+        <div className="section-hdr" style={{marginTop:8}}>
+          <div className="section-title">⚔ Tareas Diarias</div>
+          <button className="btn btn-secondary btn-sm" onClick={()=>addTask(mIdx,'dailyTasks')}>+ Agregar</button>
+        </div>
+        {mission.dailyTasks.map((t,ti) => (
+          <div key={t.id} style={{display:'flex',gap:8,marginBottom:8,alignItems:'center'}}>
+            <input className="form-input" style={{flex:1}} placeholder="Descripción de la tarea" value={t.name} onChange={e=>updateTask(mIdx,'dailyTasks',ti,'name',e.target.value)} />
+            <input className="form-input" style={{width:60}} type="number" placeholder="XP" value={t.xp} onChange={e=>updateTask(mIdx,'dailyTasks',ti,'xp',+e.target.value)} />
+            {ti>0&&<button className="btn btn-ghost btn-sm" style={{padding:'8px',color:'var(--red)'}} onClick={()=>removeTask(mIdx,'dailyTasks',ti)}>✕</button>}
+          </div>
+        ))}
+        <div className="section-hdr" style={{marginTop:12}}>
+          <div className="section-title">🏆 Retos Semanales</div>
+          <button className="btn btn-secondary btn-sm" onClick={()=>addTask(mIdx,'weeklyTasks')}>+ Agregar</button>
+        </div>
+        {mission.weeklyTasks.map((t,ti) => (
+          <div key={t.id} style={{marginBottom:8}}>
+            <div style={{display:'flex',gap:8,marginBottom:4,alignItems:'center'}}>
+              <input className="form-input" style={{flex:1}} placeholder="Descripción del reto" value={t.name} onChange={e=>updateTask(mIdx,'weeklyTasks',ti,'name',e.target.value)} />
+              <input className="form-input" style={{width:60}} type="number" placeholder="XP" value={t.xp} onChange={e=>updateTask(mIdx,'weeklyTasks',ti,'xp',+e.target.value)} />
+              {ti>0&&<button className="btn btn-ghost btn-sm" style={{padding:'8px',color:'var(--red)'}} onClick={()=>removeTask(mIdx,'weeklyTasks',ti)}>✕</button>}
+            </div>
+            <input className="form-input" placeholder="Recompensa al completar..." value={t.reward||''} onChange={e=>updateTask(mIdx,'weeklyTasks',ti,'reward',e.target.value)} />
+          </div>
+        ))}
+        <div style={{display:'flex',gap:10,marginTop:16}}>
+          <button className="btn btn-ghost" style={{flex:1}} onClick={()=>step>1?setStep(step-1):onClose()}>← Anterior</button>
+          {step < 3 ? (
+            <button className="btn btn-primary" style={{flex:2}} disabled={!mission.name.trim()} onClick={()=>setStep(step+1)}>Siguiente Misión →</button>
+          ) : (
+            <button className="btn btn-primary" style={{flex:2}} disabled={!mission.name.trim()} onClick={handleSave}>⚔ Crear Saga</button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ─────────────────────────────────────────────────────────
+   AI CHAT MODAL
+───────────────────────────────────────────────────────── */
+const AIChatModal = ({ data, setData, onClose, onSaveSaga }) => {
+  const [messages, setMessages] = useState([
+    { role:'assistant', content:'¡Hola! Soy tu asistente de RPG Hábitos. Cuéntame sobre el hábito que quieres desarrollar y te generaré una saga épica de 90 días personalizada para ti. ¿Qué quieres lograr? 🗡️' }
+  ]);
+  const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [pendingSaga, setPendingSaga] = useState(null);
+  const messagesEndRef = useRef();
+
+  const scrollToBottom = () => messagesEndRef.current?.scrollIntoView({behavior:'smooth'});
+  useEffect(scrollToBottom, [messages]);
+
+  const sendMessage = async () => {
+    if (!input.trim() || loading) return;
+    const userMsg = input.trim();
+    setInput('');
+    setMessages(m => [...m, {role:'user',content:userMsg}]);
+    setLoading(true);
+    try {
+      const provider = data.settings?.aiProvider || 'claude';
+      const apiKey = data.settings?.apiKey || '';
+      if (!apiKey) {
+        setMessages(m => [...m, {role:'assistant',content:'⚠️ No tienes una API key configurada. Ve a Configuración → Inteligencia Artificial para agregar tu key. Si no tienes una, puedes obtenerla en el sitio de tu IA preferida.'}]);
+        setLoading(false);
+        return;
+      }
+      const conversationMsgs = messages.filter(m=>m.role!=='assistant'||messages.indexOf(m)>0).concat({role:'user',content:userMsg});
+      const formatted = conversationMsgs.map(m => ({role:m.role,content:m.content}));
+      const response = await callAI(provider, apiKey, MISSION_SYSTEM_PROMPT, formatted);
+      
+      // Try to extract JSON
+      let sagaData = null;
+      try {
+        const jsonMatch = response.match(/\{[\s\S]*\}/);
+        if (jsonMatch) sagaData = JSON.parse(jsonMatch[0]);
+      } catch {}
+      
+      if (sagaData && sagaData.missions) {
+        setPendingSaga(sagaData);
+        const activeSagaCategories = (data.sagas||[]).filter(s=>!s.completed).map(s=>s.category);
+        const canAdd = !activeSagaCategories.includes(sagaData.category) && activeSagaCategories.length < 3;
+        setMessages(m => [...m, {
+          role:'assistant',
+          content:`¡He creado tu saga épica! 🗡️\n\n**${sagaData.sagaName}**\n\nCategoría: ${sagaData.category}\n\nTus 3 misiones:\n${sagaData.missions.map(m=>`• Mes ${m.month} (${m.phase}): ${m.name}`).join('\n')}\n\n${canAdd ? '¿La añado a tus misiones activas?' : 'Nota: Ya tienes una saga activa de categoría '+sagaData.category+'. Debes completarla primero.'}`
+        }]);
+      } else {
+        setMessages(m => [...m, {role:'assistant',content:response}]);
+      }
+    } catch (err) {
+      setMessages(m => [...m, {role:'assistant',content:`❌ Error: ${err.message}. Verifica tu API key en Configuración.`}]);
+    }
+    setLoading(false);
+  };
+
+  const confirmSaga = () => {
+    if (!pendingSaga) return;
+    onSaveSaga(pendingSaga);
+    setPendingSaga(null);
+    setMessages(m => [...m, {role:'assistant',content:'✅ ¡Saga creada exitosamente! La encontrarás en la pantalla de Misiones. ¡Buena suerte en tu aventura, héroe! ⚔️'}]);
+  };
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-sheet" onClick={e=>e.stopPropagation()} style={{height:'90dvh',display:'flex',flexDirection:'column',padding:0}}>
+        <div style={{padding:'16px 20px 0'}}>
+          <div className="modal-handle" />
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:0}}>
+            <div style={{fontFamily:'var(--font-rpg)',fontSize:20,fontWeight:700,color:'var(--gold)'}}>
+              🤖 Generador de Misiones IA
+            </div>
+            <button className="btn btn-ghost btn-sm" onClick={onClose}>✕ Cerrar</button>
+          </div>
+          <div style={{fontSize:11,color:'rgba(254,241,213,.4)',marginTop:4,marginBottom:8}}>Usando: {AI_PROVIDERS[data.settings?.aiProvider||'claude']?.name}</div>
+        </div>
+        <div className="chat-messages" style={{flex:1,overflowY:'auto'}}>
+          {messages.map((msg,i) => (
+            <div key={i} className={`msg-bubble ${msg.role==='user'?'msg-user':'msg-ai'}`} style={{whiteSpace:'pre-line'}}>
+              {msg.content}
+            </div>
+          ))}
+          {loading && (
+            <div className="msg-bubble msg-ai" style={{display:'flex',gap:6,alignItems:'center'}}>
+              <div className="loader" style={{width:16,height:16,borderWidth:2,margin:0}} />
+              <span>Generando tu saga...</span>
+            </div>
+          )}
+          {pendingSaga && (
+            <div style={{display:'flex',gap:10,justifyContent:'center',margin:'8px 0'}}>
+              <button className="btn btn-primary btn-sm" onClick={confirmSaga}>⚔ ¡Sí, crear saga!</button>
+              <button className="btn btn-ghost btn-sm" onClick={()=>setPendingSaga(null)}>Cancelar</button>
+            </div>
+          )}
+          <div ref={messagesEndRef} />
+        </div>
+        <div className="chat-input-row">
+          <textarea
+            className="chat-textarea"
+            placeholder="Describe el hábito que quieres desarrollar..."
+            value={input}
+            onChange={e => {
+              setInput(e.target.value);
+              e.target.style.height='auto';
+              e.target.style.height=Math.min(e.target.scrollHeight,120)+'px';
+            }}
+            onKeyDown={e => { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();} }}
+            rows={1}
+          />
+          <button className="chat-send" onClick={sendMessage} disabled={!input.trim()||loading}>
+            {loading ? '⏳' : '▲'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ─────────────────────────────────────────────────────────
+   INVITE MODAL (legacy, kept for reference)
+───────────────────────────────────────────────────────── */
+const InviteModal = ({ onClose, data, party, setParty }) => {
+  return null; // Handled in PartyScreen now
+};
+
+/* ─────────────────────────────────────────────────────────
+   RENDER
+───────────────────────────────────────────────────────── */
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
